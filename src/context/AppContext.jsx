@@ -1,22 +1,48 @@
-import { createContext } from "react";
-import { doctors } from "../assets/assets";
+import { createContext, useEffect, useState } from "react";
+import api from "../services/api";
 
-export const AppContext = createContext()
+export const AppContext = createContext();
 
 const AppContextProvider = (props) => {
+  const [user, setUser] = useState(null);
+  const [doctors, setDoctors] = useState([]);
+  const [loadingDoctors, setLoadingDoctors] = useState(true);
 
-    const currencySymbol = '$'
-    const value = {
+  // Load current user from localStorage
+  useEffect(() => {
+    const token = localStorage.getItem("access_token");
+    const userData = localStorage.getItem("user");
+    if (token && userData) setUser(JSON.parse(userData));
+  }, []);
 
-        doctors,
-        currencySymbol
-    }
+  // Load doctors from backend
+  useEffect(() => {
+    const fetchDoctors = async () => {
+      try {
+        const res = await api.get("/doctors/?skip=0&limit=100");
+        setDoctors(res.data);
+      } catch (error) {
+        console.error("Failed to load doctors:", error);
+      } finally {
+        setLoadingDoctors(false);
+      }
+    };
+    fetchDoctors();
+  }, []);
 
-    return (
-        <AppContext.Provider value={value}>
-            {props.children}
-        </AppContext.Provider>
-    )
-}
+  const value = {
+    user,
+    setUser,
+    doctors,
+    loadingDoctors,
+    currencySymbol: "$",
+  };
 
-export default AppContextProvider
+  return (
+    <AppContext.Provider value={value}>
+      {props.children}
+    </AppContext.Provider>
+  );
+};
+
+export default AppContextProvider;

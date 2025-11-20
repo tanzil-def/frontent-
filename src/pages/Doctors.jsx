@@ -1,61 +1,94 @@
-import { useContext, useEffect, useState } from "react"
-import { useNavigate, useParams } from "react-router-dom"
-import { AppContext } from "../context/AppContext"
+import { useContext, useEffect, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import { AppContext } from "../context/AppContext";
 
 const Doctors = () => {
+  const { specialty } = useParams();
+  const navigate = useNavigate();
+  const { doctors, loadingDoctors } = useContext(AppContext);
 
-  const {specialty} = useParams()
-
-  const [filterDoc, setFilterDoc] = useState([])
-  const [showFilter, setShowFilter] = useState(false)
-
-  const {doctors} = useContext(AppContext)
-
-  const navigate = useNavigate()
+  const [searchTerm, setSearchTerm] = useState("");
+  const [filteredDoctors, setFilteredDoctors] = useState([]);
 
   const applyFilter = () => {
+    let filtered = doctors;
+
     if (specialty) {
-      setFilterDoc(doctors.filter(doc => doc.speciality === specialty))
-    } else {
-      setFilterDoc(doctors)
+      filtered = filtered.filter(
+        (doc) =>
+          doc?.specialization?.toLowerCase() === specialty.toLowerCase()
+      );
     }
-  }
+
+    if (searchTerm.trim() !== "") {
+      filtered = filtered.filter(
+        (doc) =>
+          doc.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          doc.specialization.toLowerCase().includes(searchTerm.toLowerCase())
+      );
+    }
+
+    setFilteredDoctors(filtered);
+  };
 
   useEffect(() => {
-    applyFilter()
-  }, [doctors, specialty])
+    if (!loadingDoctors) applyFilter();
+  }, [doctors, specialty, searchTerm, loadingDoctors]);
+
+  if (loadingDoctors)
+    return <p className="text-center mt-10">Loading doctors...</p>;
 
   return (
-    <div>
-      <p className="text-gray-600">Browse through the doctors specialty</p>
-      <div className="flex flex-col sm:flex-row items-start gap-5 mt-5">
-        <button className={`py-1 px-3 border rounded text-sm transition-all sm:hidden ${showFilter ? 'bg-primary text-white' : ''}`} onClick={() => setShowFilter(prev => !prev)}>Filter</button>
-        <div className={`flex-col gap-4 text-sm text-gray-600 ${showFilter ? 'flex' : 'hidden sm:flex' }`}>
-          <p onClick={() => specialty==='General physician' ? navigate('/doctors') : navigate('/doctors/General physician')} className={`w-[94vw] sm:w-auto pl-3 py-1.5 border border-gray-300 rounded transition-all cursor-pointer ${specialty==="General physician" ? "bg-indigo-100 text-black" : ""}`}>General physician</p>
-          <p onClick={() => specialty==='Gynecologist' ? navigate('/doctors') : navigate('/doctors/Gynecologist')} className={`w-[94vw] sm:w-auto pl-3 py-1.5 border border-gray-300 rounded transition-all cursor-pointer ${specialty==="Gynecologist" ? "bg-indigo-100 text-black" : ""}`}>Gynecologist</p>
-          <p onClick={() => specialty==='Dermatologist' ? navigate('/doctors') : navigate('/doctors/Dermatologist')} className={`w-[94vw] sm:w-auto pl-3 py-1.5 border border-gray-300 rounded transition-all cursor-pointer ${specialty==="Dermatologist" ? "bg-indigo-100 text-black" : ""}`}>Dermatologist</p>
-          <p onClick={() => specialty==='Pediatricians' ? navigate('/doctors') : navigate('/doctors/Pediatricians')} className={`w-[94vw] sm:w-auto pl-3 py-1.5 border border-gray-300 rounded transition-all cursor-pointer ${specialty==="Pediatricians" ? "bg-indigo-100 text-black" : ""}`}>Pediatricians</p>
-          <p onClick={() => specialty==='Neurologist' ? navigate('/doctors') : navigate('/doctors/Neurologist')} className={`w-[94vw] sm:w-auto pl-3 py-1.5 border border-gray-300 rounded transition-all cursor-pointer ${specialty==="Neurologist" ? "bg-indigo-100 text-black" : ""}`}>Neurologist</p>
-          <p onClick={() => specialty==='Gastroenterologist' ? navigate('/doctors') : navigate('/doctors/Gastroenterologist')} className={`w-[94vw] sm:w-auto pl-3 py-1.5 border border-gray-300 rounded transition-all cursor-pointer ${specialty==="Gastroenterologist" ? "bg-indigo-100 text-black" : ""}`}>Gastroenterologist</p>
-        </div>
-        <div className="w-full grid grid-cols-auto gap-4 gap-y-6">
-          {
-            filterDoc.map((item, index) => (
-                <div onClick={() => navigate(`/appointment/${item._id}`)} key={index} className="border border-blue-200 rounded-xl overflow-hidden cursor-pointer hover:translate-y-[-10px] transition-all duration-500">
-                    <img className="bg-blue-50" src={item.image} alt="" />
-                    <div className="p-4">
-                        <div className="flex items-center gap-2 text-sm text-center text-green-500">
-                            <p className="w-2 h-2 bg-green-500 rounded-full"></p><p>Available</p>
-                        </div>
-                        <p className="text-gray-900 text-lg font-medium">{item.name}</p>
-                        <p className="text-gray-600 text-sm">{item.speciality}</p>
-                    </div>
-                </div>
-            ))
-          }
-        </div>
+    <div className="max-w-6xl mx-auto p-4">
+      <h1 className="text-2xl font-semibold mb-4">
+        {specialty ? `Doctors - ${specialty}` : "Browse Doctors"}
+      </h1>
+
+      <input
+        type="text"
+        placeholder="Search doctor by name or specialty"
+        value={searchTerm}
+        onChange={(e) => setSearchTerm(e.target.value)}
+        className="border rounded px-3 py-2 w-full sm:w-1/3 mb-6"
+      />
+
+      {/* Doctor List */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        {filteredDoctors.length > 0 ? (
+          filteredDoctors.map((doc) => (
+            <div
+              key={doc.id}
+              onClick={() => navigate(`/appointment/${doc.id}`)}
+              className="border rounded-lg overflow-hidden shadow-md cursor-pointer hover:shadow-xl transition-all duration-300"
+            >
+              <img
+  src={
+    doc.photo_url
+      ? `http://127.0.0.1:8001/${doc.photo_url}`
+      : "/default-doctor.png"
+  }
+  alt={doc.name}
+  className="w-full h-56 object-cover"
+/>
+
+
+              <div className="p-4">
+                <h2 className="text-lg font-semibold">{doc.name}</h2>
+                <p className="text-gray-500">{doc.specialization}</p>
+                <p className="text-gray-700 mt-1">
+                  Fee: ${doc.consultation_fee}
+                </p>
+              </div>
+            </div>
+          ))
+        ) : (
+          <p className="text-center text-gray-500 col-span-3">
+            No doctors found.
+          </p>
+        )}
       </div>
     </div>
-  )
-}
-export default Doctors
+  );
+};
+
+export default Doctors;
