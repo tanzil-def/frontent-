@@ -8,9 +8,8 @@ const Sidebar = () => {
       <h2 className="text-2xl font-bold">Admin Panel</h2>
 
       <ul className="space-y-4">
-
         <li>
-          <Link to="/admin/dashboard" className="flex items-center gap-3 hover:text-blue-400">
+          <Link to="/dashboard" className="flex items-center gap-3 hover:text-blue-400">
             <FaHome size={20} />
             <span>Dashboard</span>
           </Link>
@@ -43,7 +42,6 @@ const Sidebar = () => {
             <span>Patients</span>
           </Link>
         </li>
-
       </ul>
     </div>
   );

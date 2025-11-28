@@ -1,13 +1,15 @@
 import React from "react";
-import { Outlet } from "react-router-dom";
 import Sidebar from "./Sidebar";
 
-const AdminLayout = () => {
+const AdminLayout = ({ children }) => {
   return (
-    <div className="flex">
+    <div className="flex min-h-screen bg-gray-100">
+      {/* Sidebar */}
       <Sidebar />
-      <div className="flex-1 p-6 bg-gray-100 min-h-screen">
-        <Outlet />
+
+      {/* Main content */}
+      <div className="flex-1 p-6">
+        {children}
       </div>
     </div>
   );

@@ -10,9 +10,13 @@ const Doctors = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [filteredDoctors, setFilteredDoctors] = useState([]);
 
+  // 🔥 Backend main URL
+  const BASE_URL = "http://127.0.0.1:8000";
+
   const applyFilter = () => {
     let filtered = doctors;
 
+    // Filter via category/specialty
     if (specialty) {
       filtered = filtered.filter(
         (doc) =>
@@ -20,6 +24,7 @@ const Doctors = () => {
       );
     }
 
+    // Search filter
     if (searchTerm.trim() !== "") {
       filtered = filtered.filter(
         (doc) =>
@@ -44,6 +49,7 @@ const Doctors = () => {
         {specialty ? `Doctors - ${specialty}` : "Browse Doctors"}
       </h1>
 
+      {/* Search bar */}
       <input
         type="text"
         placeholder="Search doctor by name or specialty"
@@ -52,7 +58,7 @@ const Doctors = () => {
         className="border rounded px-3 py-2 w-full sm:w-1/3 mb-6"
       />
 
-      {/* Doctor List */}
+      {/* Doctor list */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         {filteredDoctors.length > 0 ? (
           filteredDoctors.map((doc) => (
@@ -61,16 +67,16 @@ const Doctors = () => {
               onClick={() => navigate(`/appointment/${doc.id}`)}
               className="border rounded-lg overflow-hidden shadow-md cursor-pointer hover:shadow-xl transition-all duration-300"
             >
+              {/* 🔥 Fixed image URL */}
               <img
-  src={
-    doc.photo_url
-      ? `http://127.0.0.1:8001/${doc.photo_url}`
-      : "/default-doctor.png"
-  }
-  alt={doc.name}
-  className="w-full h-56 object-cover"
-/>
-
+                src={
+                  doc.photo_url
+                    ? `${BASE_URL}/${doc.photo_url}`
+                    : "/default-doctor.png"
+                }
+                alt={doc.name}
+                className="w-full h-56 object-cover"
+              />
 
               <div className="p-4">
                 <h2 className="text-lg font-semibold">{doc.name}</h2>

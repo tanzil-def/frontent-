@@ -1,88 +1,158 @@
 import { useState, useContext } from "react";
 import { useNavigate } from "react-router-dom";
-import api from "../services/api";  // ✅ corrected path
+import axios from "axios";
 import { AppContext } from "../context/AppContext";
 
+// Define the base URL for the backend API
+const BACKEND_URL = "http://127.0.0.1:8000";
+
 const Login = () => {
-  const navigate = useNavigate();
   const { setUser } = useContext(AppContext);
+  const navigate = useNavigate();
 
-  const [formData, setFormData] = useState({ email: "", password: "" });
+  const [state, setState] = useState("Sign Up"); // Sign Up or Login
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [name, setName] = useState("");
   const [loading, setLoading] = useState(false);
-  const [errorMsg, setErrorMsg] = useState("");
+  const [error, setError] = useState("");
 
-  const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
-  };
-
-  const handleSubmit = async (e) => {
+  const onSubmitHandler = async (e) => {
     e.preventDefault();
     setLoading(true);
-    setErrorMsg("");
+    setError("");
 
     try {
-      const res = await api.post("/auth/login", formData);
+      if (state === "Sign Up") {
+        // Register patient
+        await axios.post(`${BACKEND_URL}/auth/register`, {
+          full_name: name,
+          email,
+          password,
+          role: "patient",
+        });
+        alert("Account created! Please login.");
+        setState("Login");
+        setName("");
+        setEmail("");
+        setPassword("");
+      } else {
+        // Login
+        const res = await axios.post(`${BACKEND_URL}/auth/login`, {
+          email,
+          password,
+        });
+        const data = res.data;
 
-      // Save token & user
-      localStorage.setItem("access_token", res.data.access_token);
-      localStorage.setItem("user", JSON.stringify(res.data.user));
-      setUser(res.data.user);
+        // Save token and user info
+        localStorage.setItem("token", data.token);
+        localStorage.setItem("user", JSON.stringify(data.user));
+        setUser(data.user);
 
-      // Navigate to home
-      navigate("/", { replace: true });
-    } catch (error) {
-      setErrorMsg(
-        error.response?.status === 401
-          ? "Invalid email or password!"
-          : "Something went wrong!"
-      );
+        // Redirect based on role
+        if (data.user.role === "admin") {
+          navigate("/dashboard");
+        } else if (data.user.role === "doctor") {
+          navigate("/doctor/dashboard");
+        } else {
+          navigate("/my-appointments");
+        }
+
+        window.scrollTo(0, 0); // Scroll to top on new page
+      }
+    } catch (err) {
+      console.error(err); // Changed from console.log to console.error
+      setError(err.response?.data?.detail || "Something went wrong");
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="flex justify-center items-center min-h-screen bg-gray-100">
-      <form
-        onSubmit={handleSubmit}
-        className="bg-white p-8 rounded-lg shadow-lg w-full max-w-md"
-      >
-        <h2 className="text-2xl font-semibold text-center mb-6">Login</h2>
-        {errorMsg && <p className="text-red-500 text-center mb-4">{errorMsg}</p>}
+    <form className="min-h-[80vh] flex items-center" onSubmit={onSubmitHandler}>
+      <div className="flex flex-col gap-3 m-auto items-center p-8 min-w-[340px] sm:min-w-96 rounded-xl text-zinc-600 text-sm shadow-lg">
+        <p className="text-2xl font-semibold">
+          {state === "Sign Up" ? "Create Account" : "Login"}
+        </p>
+        <p>
+          Please {state === "Sign Up" ? "sign up" : "login"} to book appointment
+        </p>
 
-        <div className="mb-4">
-          <label className="block mb-1 text-gray-600">Email</label>
+        {state === "Sign Up" && (
+          <div className="w-full">
+            <p>Full Name</p>
+            <input
+              type="text"
+              autoComplete="name"
+              className="border border-zinc-300 rounded-full w-full p-2 mt-1"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              required
+            />
+          </div>
+        )}
+
+        <div className="w-full">
+          <p>Email</p>
           <input
             type="email"
-            name="email"
-            placeholder="Enter email"
-            className="w-full border px-3 py-2 rounded"
-            onChange={handleChange}
+            autoComplete="email"
+            className="border border-zinc-300 rounded-full w-full p-2 mt-1"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
             required
           />
         </div>
 
-        <div className="mb-6">
-          <label className="block mb-1 text-gray-600">Password</label>
+        <div className="w-full">
+          <p>Password</p>
           <input
             type="password"
-            name="password"
-            placeholder="Enter password"
-            className="w-full border px-3 py-2 rounded"
-            onChange={handleChange}
+            autoComplete={state === "Login" ? "current-password" : "new-password"}
+            className="border border-zinc-300 rounded-full w-full p-2 mt-1"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
             required
           />
         </div>
+
+        {error && <p className="text-red-600">{error}</p>}
 
         <button
           type="submit"
+          className="bg-blue-600 hover:bg-blue-700 text-white w-full py-2 rounded-md text-base mt-2 disabled:opacity-50 transition"
           disabled={loading}
-          className="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700 transition"
         >
-          {loading ? "Logging in..." : "Login"}
+          {loading
+            ? "Please wait..."
+            : state === "Sign Up"
+            ? "Create Account"
+            : "Login"}
         </button>
-      </form>
-    </div>
+
+        {state === "Sign Up" ? (
+          <p>
+            Already have an account?{" "}
+            <span
+              onClick={() => setState("Login")}
+              className="text-blue-600 underline cursor-pointer"
+            >
+              Login here
+            </span>
+          </p>
+        ) : (
+          <p>
+            Create a new account -{" "}
+            <span
+              onClick={() => setState("Sign Up")}
+              className="text-blue-600 underline cursor-pointer"
+            >
+              Click here
+            </span>
+          </p>
+        )}
+      </div>
+    </form>
   );
 };
 

@@ -13,7 +13,8 @@ const Home = () => {
   const [user, setUser] = useState(null);
   const [appointments, setAppointments] = useState([]);
 
-  const BASE_URL = "http://127.0.0.1:8001";
+  const BASE_URL = "http://127.0.0.1:8000";
+
 
   // Fetch Doctors
   const fetchDoctors = async () => {
