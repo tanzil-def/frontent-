@@ -3,19 +3,19 @@ import api from "../services/api";
 
 export const AppContext = createContext();
 
-const AppContextProvider = (props) => {
+const AppContextProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [doctors, setDoctors] = useState([]);
   const [loadingDoctors, setLoadingDoctors] = useState(true);
 
   // Load current user from localStorage
   useEffect(() => {
-    const token = localStorage.getItem("access_token");
+    const token = localStorage.getItem("token");
     const userData = localStorage.getItem("user");
     if (token && userData) setUser(JSON.parse(userData));
   }, []);
 
-  // Load doctors from backend
+  // Fetch doctors list
   useEffect(() => {
     const fetchDoctors = async () => {
       try {
@@ -30,17 +30,9 @@ const AppContextProvider = (props) => {
     fetchDoctors();
   }, []);
 
-  const value = {
-    user,
-    setUser,
-    doctors,
-    loadingDoctors,
-    currencySymbol: "$",
-  };
-
   return (
-    <AppContext.Provider value={value}>
-      {props.children}
+    <AppContext.Provider value={{ user, setUser, doctors, loadingDoctors }}>
+      {children}
     </AppContext.Provider>
   );
 };

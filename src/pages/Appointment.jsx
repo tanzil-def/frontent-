@@ -13,12 +13,10 @@ const BACKEND_URL = "http://127.0.0.1:8000";
 const daysOfWeek = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
 
 const Appointment = () => {
-    // --- Context, Params, and Initial Setup ---
     const { docId } = useParams();
     const { doctors, currencySymbol } = useContext(AppContext);
     const token = localStorage.getItem("access_token");
 
-    // --- State Management ---
     const [docInfo, setDocInfo] = useState(null);
     const [docSlots, setDocSlots] = useState([]);
     const [slotIndex, setSlotIndex] = useState(0);
@@ -29,12 +27,11 @@ const Appointment = () => {
         hospitalNumber: '',
         mobileNumber: localStorage.getItem('user_mobile') || '',
         fullName: '',
-        dateOfBirth: '', // DD-MM-YYYY
-        age: '', // Y/M/D
+        dateOfBirth: '', 
+        age: '', 
         gender: '',
     });
 
-    // --- Utility Functions & Handlers ---
     const formatDate = (date) => date.toISOString().split('T')[0];
     const formatTimeForAPI = (date) => date.toLocaleTimeString('en-US', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
 
@@ -43,7 +40,7 @@ const Appointment = () => {
         setPatientData(prev => ({ ...prev, [name]: value }));
     };
 
-    // --- Fetch Doctor Info ---
+    // Fetch doctor info
     useEffect(() => {
         const fetchDoctor = async () => {
             try {
@@ -58,17 +55,15 @@ const Appointment = () => {
         };
 
         if (doctors.length) {
-            // Use data from context if available
             let info = doctors.find(doc => doc.id.toString() === docId);
             if (info) info.photo_url = info.photo_url ? `${BACKEND_URL}/${info.photo_url}` : "/default-doctor.png";
             setDocInfo(info || null);
         } else {
-            // Fallback to direct API fetch
             fetchDoctor();
         }
     }, [doctors, docId]);
-    
-    // --- Fetch Available Slots ---
+
+    // Fetch available slots
     const getAvailableSlots = async () => {
         if (!docInfo) return;
         setLoading(true);
@@ -78,7 +73,6 @@ const Appointment = () => {
                 params: { doctor_id: docId }
             });
 
-            // Calculate booked slots for quick lookup
             const bookedSlots = new Set(
                 res.data
                     .filter(a => ['booked', 'confirmed'].includes(a.status))
@@ -88,7 +82,8 @@ const Appointment = () => {
             const slots = [];
             const today = new Date();
 
-            for (let i = 0; i < 7; i++) {
+            // Only next 3 days
+            for (let i = 0; i < 3; i++) {
                 const currentDate = new Date(today);
                 currentDate.setDate(today.getDate() + i);
                 currentDate.setSeconds(0,0);
@@ -97,7 +92,7 @@ const Appointment = () => {
                 const endTime = new Date(currentDate); 
                 endTime.setHours(21,0,0,0); // 9 PM End Time
 
-                // Logic to set starting time (10 AM or current time + 30 min)
+                // Starting time
                 if (i === 0) {
                     let startHour = currentDate.getHours();
                     let startMinute = currentDate.getMinutes();
@@ -105,21 +100,21 @@ const Appointment = () => {
                     else currentDate.setHours(startHour+1,0,0,0);
                     if (currentDate.getHours() < 10) currentDate.setHours(10,0,0,0);
                 } else {
-                    currentDate.setHours(10,0,0,0); // 10 AM Start Time for other days
+                    currentDate.setHours(10,0,0,0); 
                 }
 
                 const daySlots = [];
                 
-                // Generate 30-minute slots
-                while(currentDate < endTime) {
+                // Max 10 slots per day
+                while(currentDate < endTime && daySlots.length < 10) {
                     const timeKey = formatTimeForAPI(currentDate).substring(0,5);
                     const formattedTime = currentDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
                     if (!bookedSlots.has(`${dateKey}T${timeKey}`)) {
                         daySlots.push({ 
                             datetime: new Date(currentDate), 
-                            time: formattedTime, // Store AM/PM time for display
-                            timeKey: timeKey, // Store HH:MM time for API
+                            time: formattedTime, 
+                            timeKey: timeKey,
                             dateKey 
                         });
                     }
@@ -140,16 +135,14 @@ const Appointment = () => {
         }
     };
 
-    // Fetch slots when docInfo is available
     useEffect(() => { 
         if (docInfo) getAvailableSlots(); 
     }, [docInfo, token]);
 
-    // --- Booking Handler ---
+    // Booking
     const handleBooking = async () => {
         const { hospitalNumber, mobileNumber, fullName, dateOfBirth, age, gender } = patientData;
 
-        // Validation Checks
         if (!token) return setBookingMessage({ text:"Please login to book an appointment.", type:"error" });
         if (!slotTime) return setBookingMessage({ text:"Please select a time slot.", type:"error" });
         if (!fullName || !mobileNumber || !dateOfBirth || !gender)
@@ -168,10 +161,9 @@ const Appointment = () => {
                 doctor_id: parseInt(docId),
                 patient_id: user.id,
                 appointment_date: selectedSlot.dateKey,
-                appointment_time: selectedSlot.timeKey + ":00", // Using HH:MM:00 for API
+                appointment_time: selectedSlot.timeKey + ":00",
                 fee: docInfo.consultation_fee,
                 status: "booked",
-                // Patient Details
                 patient_name: fullName,
                 hospital_number: hospitalNumber || null,
                 patient_mobile: mobileNumber,
@@ -187,7 +179,7 @@ const Appointment = () => {
             
             setBookingMessage({ text:`Appointment booked successfully! ID: ${res.data.id}.`, type:"success" });
             setSlotTime(''); 
-            getAvailableSlots(); // Refresh slots
+            getAvailableSlots();
         } catch (err) { 
             console.error(err); 
             setBookingMessage({ text: err.response?.data?.detail || err.message || "Booking failed.", type:"error" }); 
@@ -196,11 +188,9 @@ const Appointment = () => {
         }
     };
     
-    // --- Render Logic ---
     if (loading && !docInfo) return <div className="text-center py-20">Loading Doctor Information...</div>;
     if (!docInfo) return <div className="text-center py-20">Doctor not found</div>;
 
-    // --- Main JSX Render ---
     return (
         <div className="p-4 sm:p-8">
             {/* Doctor Info Section */}
@@ -224,36 +214,29 @@ const Appointment = () => {
             
             {/* Slot Selection Section */}
             <div className="lg:max-w-4xl mx-auto">
-                
-                {/* Date Selector */}
-                <div className="mt-6">
-                    <h3 className="text-xl font-semibold mb-3">Select Date</h3>
-                    <div className="flex gap-3 overflow-x-auto pb-3 border-b border-gray-200">
-                        {docSlots.length > 0 ? docSlots.map((day,i)=>(
-                            <div key={i} onClick={()=>{setSlotIndex(i); setSlotTime('');}}
-                                className={`text-center py-3 px-3 min-w-20 cursor-pointer rounded-lg transition-colors 
-                                    ${slotIndex===i?'bg-primary text-white':'border border-gray-300 hover:bg-gray-50'}`}>
-                                <p className="text-sm font-semibold">{daysOfWeek[day[0].datetime.getDay()]}</p>
-                                <p className="text-lg font-bold">{day[0].datetime.getDate()}</p>
-                                <p className="text-xs">{day[0].datetime.toLocaleDateString([], { month:'short' })}</p>
-                            </div>
-                        )) : <p className="text-red-500 p-3">No available slots in the next 7 days</p>}
-                    </div>
+                <h3 className="text-xl font-semibold mb-3">Select Date</h3>
+                <div className="flex gap-3 overflow-x-auto pb-3 border-b border-gray-200">
+                    {docSlots.length > 0 ? docSlots.map((day,i)=>(
+                        <div key={i} onClick={()=>{setSlotIndex(i); setSlotTime('');}}
+                            className={`text-center py-3 px-3 min-w-20 cursor-pointer rounded-lg transition-colors 
+                                ${slotIndex===i?'bg-primary text-white':'border border-gray-300 hover:bg-gray-50'}`}>
+                            <p className="text-sm font-semibold">{daysOfWeek[day[0].datetime.getDay()]}</p>
+                            <p className="text-lg font-bold">{day[0].datetime.getDate()}</p>
+                            <p className="text-xs">{day[0].datetime.toLocaleDateString([], { month:'short' })}</p>
+                        </div>
+                    )) : <p className="text-red-500 p-3">No available slots in the next 3 days</p>}
                 </div>
 
-                {/* Time Selector */}
-                <div className="mt-6">
-                    <h3 className="text-xl font-semibold mb-3">Select Time</h3>
-                    <div className="flex flex-wrap gap-3">
-                        {docSlots[slotIndex]?.map((slot,i)=>(
-                            <button key={i} onClick={()=>setSlotTime(slot.time)}
-                                className={`px-5 py-2 rounded-full border transition-colors 
-                                    ${slot.time===slotTime?'bg-primary text-white':'border-gray-300 text-gray-600 hover:bg-gray-100'}`}>
-                                {slot.time}
-                            </button>
-                        ))}
-                        {docSlots.length > 0 && docSlots[slotIndex]?.length === 0 && <p className="text-gray-500">No time slots available on this day.</p>}
-                    </div>
+                <h3 className="text-xl font-semibold mt-6 mb-3">Select Time</h3>
+                <div className="flex flex-wrap gap-3">
+                    {docSlots[slotIndex]?.map((slot,i)=>(
+                        <button key={i} onClick={()=>setSlotTime(slot.time)}
+                            className={`px-5 py-2 rounded-full border transition-colors 
+                                ${slot.time===slotTime?'bg-primary text-white':'border-gray-300 text-gray-600 hover:bg-gray-100'}`}>
+                            {slot.time}
+                        </button>
+                    ))}
+                    {docSlots.length > 0 && docSlots[slotIndex]?.length === 0 && <p className="text-gray-500">No time slots available on this day.</p>}
                 </div>
             </div>
 
@@ -264,22 +247,17 @@ const Appointment = () => {
                 <div className="lg:max-w-4xl mx-auto">
                     <h3 className="text-xl font-semibold mb-3 text-primary">Patient Information</h3>
                     <div className="bg-gray-50 p-6 border border-gray-200 rounded-lg shadow-sm space-y-4">
-                        
-                    
-                        {/* Mobile Number Input */}
                         <div>
-                            <label className="block text-sm font-medium text-gray-700">Mobile ({patientData.mobileNumber || '01*******34'}) <span className="text-red-500">*</span></label>
+                            <label className="block text-sm font-medium text-gray-700">Mobile <span className="text-red-500">*</span></label>
                             <input type="text" name="mobileNumber" placeholder="Mobile Number" value={patientData.mobileNumber} onChange={handleInputChange}
                                 className="mt-1 block w-full border rounded-md p-3 border-gray-300"/>
                         </div>
-                        {/* Name Input */}
                         <div>
                             <label className="block text-sm font-medium text-gray-700">Full Name <span className="text-red-500">*</span></label>
                             <input type="text" name="fullName" placeholder="Full Name" maxLength="40" value={patientData.fullName} onChange={handleInputChange}
                                 className="mt-1 block w-full border rounded-md p-3 border-gray-300"/>
                              <p className="text-xs text-gray-500 mt-1">{patientData.fullName.length} / 40</p>
                         </div>
-                        {/* DOB, Age, Gender Group */}
                         <div className="flex gap-4">
                             <div className="flex-1">
                                 <label className="block text-sm font-medium text-gray-700">DOB (DD-MM-YYYY) <span className="text-red-500">*</span></label>
@@ -304,7 +282,6 @@ const Appointment = () => {
                 </div>
             )}
 
-            {/* Booking Button & Message */}
             <div className="mt-6 lg:max-w-4xl mx-auto">
                 {bookingMessage.text && 
                     <p className={`mb-4 p-3 rounded-md text-sm font-medium ${bookingMessage.type==='error'?'bg-red-100 text-red-700':'bg-green-100 text-green-700'}`}>
@@ -322,8 +299,6 @@ const Appointment = () => {
             </div>
             
             <hr className="my-8" />
-
-            {/* Related Doctors */}
             {docInfo.specialization && <RelatedDoctors docId={docId} speciality={docInfo.specialization} />}
         </div>
     );

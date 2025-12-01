@@ -1,7 +1,7 @@
 import { useEffect, useState, useContext } from "react";
 import Header from "../components/Header";
 import SpecialtyMenu from "../components/SpecialtyMenu";
-import TopDoctors from "../components/TopDoctors";
+import Doctors from "../components/Doctors";   // FIXED: renamed component
 import Banner from "../components/Banner";
 import { AppContext } from "../context/AppContext";
 
@@ -15,14 +15,12 @@ const Home = () => {
 
   const BASE_URL = "http://127.0.0.1:8000";
 
-
   // Fetch Doctors
   const fetchDoctors = async () => {
     try {
       const res = await fetch(`${BASE_URL}/doctors/?skip=0&limit=100`);
       const data = await res.json();
 
-      // FIX: Full image URL
       const fixedDoctors = data.map((doc) => ({
         ...doc,
         photo_url: doc.photo_url
@@ -32,7 +30,6 @@ const Home = () => {
 
       setDoctors(fixedDoctors);
 
-      // Extract specialties
       const specialtyList = [...new Set(data.map((doc) => doc.specialization))];
       setSpecialties(specialtyList);
     } catch (error) {
@@ -57,7 +54,6 @@ const Home = () => {
   // Fetch Appointments
   const fetchAppointments = async () => {
     if (!token) return;
-
     try {
       const res = await fetch(`${BASE_URL}/appointments`, {
         headers: { Authorization: `Bearer ${token}` },
@@ -81,7 +77,7 @@ const Home = () => {
 
       <SpecialtyMenu specialties={specialties} />
 
-      <TopDoctors doctors={doctors} />
+      <Doctors doctors={doctors} />   {/* FIXED render */}
 
       <Banner />
     </>

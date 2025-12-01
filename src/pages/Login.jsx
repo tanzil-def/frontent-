@@ -3,7 +3,6 @@ import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import { AppContext } from "../context/AppContext";
 
-// Define the base URL for the backend API
 const BACKEND_URL = "http://127.0.0.1:8000";
 
 const Login = () => {
@@ -24,13 +23,13 @@ const Login = () => {
 
     try {
       if (state === "Sign Up") {
-        // Register patient
+        // Register patient (backend sets role automatically)
         await axios.post(`${BACKEND_URL}/auth/register`, {
           full_name: name,
           email,
-          password,
-          role: "patient",
+          password
         });
+
         alert("Account created! Please login.");
         setState("Login");
         setName("");
@@ -40,28 +39,32 @@ const Login = () => {
         // Login
         const res = await axios.post(`${BACKEND_URL}/auth/login`, {
           email,
-          password,
+          password
         });
         const data = res.data;
 
         // Save token and user info
-        localStorage.setItem("token", data.token);
+        localStorage.setItem("token", data.access_token);
         localStorage.setItem("user", JSON.stringify(data.user));
         setUser(data.user);
 
         // Redirect based on role
-        if (data.user.role === "admin") {
-          navigate("/dashboard");
-        } else if (data.user.role === "doctor") {
-          navigate("/doctor/dashboard");
-        } else {
-          navigate("/my-appointments");
+        switch (data.user.role) {
+          case "admin":
+            navigate("/dashboard");
+            break;
+          case "doctor":
+            navigate("/doctor/dashboard");
+            break;
+          case "patient":
+          default:
+            navigate("/my-appointments");
         }
 
-        window.scrollTo(0, 0); // Scroll to top on new page
+        window.scrollTo(0, 0);
       }
     } catch (err) {
-      console.error(err); // Changed from console.log to console.error
+      console.error(err);
       setError(err.response?.data?.detail || "Something went wrong");
     } finally {
       setLoading(false);
@@ -75,7 +78,7 @@ const Login = () => {
           {state === "Sign Up" ? "Create Account" : "Login"}
         </p>
         <p>
-          Please {state === "Sign Up" ? "sign up" : "login"} to book appointment
+          Please {state === "Sign Up" ? "sign up" : "login"} to book an appointment
         </p>
 
         {state === "Sign Up" && (

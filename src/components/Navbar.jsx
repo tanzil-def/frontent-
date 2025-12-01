@@ -1,8 +1,7 @@
-// src/components/Navbar.jsx
 import { NavLink, useNavigate } from "react-router-dom";
-import { assets } from "../assets/assets";
 import { useContext, useState } from "react";
 import { AppContext } from "../context/AppContext";
+import logoH from "../assets/logoH.png";
 
 const Navbar = () => {
   const navigate = useNavigate();
@@ -24,144 +23,93 @@ const Navbar = () => {
   ];
 
   return (
-    <nav className="w-full bg-white shadow-md fixed top-0 left-0 z-50">
+    <nav className="w-full bg-blue-900 shadow-lg fixed top-0 left-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center h-20">
-        {/* Logo */}
-        <div
-          className="flex items-center cursor-pointer"
-          onClick={() => navigate("/")}
-        >
-          <img src={assets.logo} alt="logo" className="w-30 md:w-44" />
+        <div className="flex items-center cursor-pointer" onClick={() => navigate("/")}>
+          <img src={logoH} alt="Hospital Logo" className="w-20 md:w-24" />
         </div>
 
-        {/* Desktop Menu - Updated Design */}
-        <ul className="hidden md:flex items-center gap-8 font-medium text-gray-700">
-          {navLinks.map((link) => (
+        {/* Desktop Menu */}
+        <ul className="hidden md:flex items-center gap-8 font-medium text-white">
+          {navLinks.map(link => (
             <NavLink
               key={link.name}
               to={link.path}
-              // Added relative class to hold the absolute bottom bar
               className={({ isActive }) =>
-                isActive
-                  ? "text-blue-600 relative transition duration-300"
-                  : "hover:text-blue-500 relative transition duration-300"
+                isActive ? "text-blue-300" : "hover:text-blue-200"
               }
             >
               {link.name}
-              {/* This span creates the dynamic bottom line */}
-              <span
-                className={`absolute bottom-[-6px] left-0 h-0.5 bg-blue-600 transition-all duration-300 ease-out ${
-                  // Conditionally set width based on active state
-                  ({ isActive }) => (isActive ? "w-full" : "w-0")
-                }`}
-              ></span>
             </NavLink>
           ))}
-        </ul>
 
-        {/* User / Mobile Menu */}
-        <div className="flex items-center gap-4">
-          {user ? (
-            <div className="relative group">
-              <img
-                className="w-10 h-10 rounded-full object-cover cursor-pointer border-2 border-gray-300"
-                src={assets.profile_pic}
-                alt="profile"
-              />
-              <div className="absolute right-0 mt-3 w-48 bg-white rounded-lg shadow-lg py-2 opacity-0 group-hover:opacity-100 invisible group-hover:visible transition-all duration-300">
-                <p
-                  onClick={() => navigate("/my-profile")}
-                  className="px-4 py-2 hover:bg-gray-100 cursor-pointer rounded-md"
-                >
-                  My Profile
-                </p>
-                <p
-                  onClick={() => navigate("/my-appointments")}
-                  className="px-4 py-2 hover:bg-gray-100 cursor-pointer rounded-md"
-                >
-                  My Appointments
-                </p>
-                <p
-                  onClick={logout}
-                  className="px-4 py-2 hover:bg-red-100 text-red-600 cursor-pointer rounded-md"
-                >
-                  Logout
-                </p>
-              </div>
-            </div>
-          ) : (
-            <button
-              onClick={() => navigate("/login")}
-              className="hidden md:block bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-full font-medium transition duration-300"
-            >
-              Create Account
-            </button>
+          {user && user.role !== "admin" && (
+            <NavLink to="/my-profile" className="hover:text-blue-200">
+              Profile
+            </NavLink>
           )}
 
-          {/* Mobile menu button */}
-          <button
-            className="md:hidden flex items-center justify-center p-2 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-600"
-            onClick={() => setShowMenu(!showMenu)}
-          >
-            <img src={assets.menu_icon} alt="menu" className="w-6 h-6" />
+          {user && user.role === "admin" && (
+            <>
+              <li className="font-semibold border-l border-gray-300 pl-4 ml-4">Admin Panel</li>
+              <NavLink to="/dashboard" className="hover:text-blue-200">Dashboard</NavLink>
+              <NavLink to="/admin/appointments" className="hover:text-blue-200">Appointments</NavLink>
+              <NavLink to="/admin/add-doctor" className="hover:text-blue-200">Add Doctor</NavLink>
+              <NavLink to="/admin/doctors" className="hover:text-blue-200">Doctors List</NavLink>
+              <NavLink to="/admin/patients" className="hover:text-blue-200">Patients</NavLink>
+            </>
+          )}
+
+          {!user && (
+            <button
+              onClick={() => navigate("/login")}
+              className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-full font-medium transition duration-300"
+            >
+              Login / Sign Up
+            </button>
+          )}
+        </ul>
+
+        {/* Mobile Menu */}
+        <div className="md:hidden flex items-center">
+          <button onClick={() => setShowMenu(!showMenu)} className="p-2 rounded-md">
+            <span className="text-white text-2xl">&#9776;</span>
           </button>
         </div>
       </div>
 
-      {/* Mobile Menu */}
       {showMenu && (
         <div className="md:hidden bg-white shadow-md">
           <ul className="flex flex-col gap-3 px-6 py-4 font-medium text-gray-700">
-            {navLinks.map((link) => (
-              <li key={link.name}>
-                <NavLink
-                  to={link.path}
-                  onClick={() => setShowMenu(false)}
-                  className="block py-2 hover:text-blue-600 transition duration-200"
-                >
-                  {link.name}
-                </NavLink>
+            {navLinks.map(link => (
+              <li key={link.name} onClick={() => setShowMenu(false)}>
+                <NavLink to={link.path} className="block py-2 hover:text-blue-600">{link.name}</NavLink>
               </li>
             ))}
-            {user ? (
+
+            {user && user.role !== "admin" && (
               <>
-                <li
-                  className="py-2 hover:text-blue-600 cursor-pointer"
-                  onClick={() => {
-                    navigate("/my-profile");
-                    setShowMenu(false);
-                  }}
-                >
-                  My Profile
-                </li>
-                <li
-                  className="py-2 hover:text-blue-600 cursor-pointer"
-                  onClick={() => {
-                    navigate("/my-appointments");
-                    setShowMenu(false);
-                  }}
-                >
-                  My Appointments
-                </li>
-                <li
-                  className="py-2 hover:text-red-600 cursor-pointer"
-                  onClick={() => {
-                    logout();
-                    setShowMenu(false);
-                  }}
-                >
-                  Logout
-                </li>
+                <li onClick={() => { navigate("/my-profile"); setShowMenu(false); }} className="py-2 hover:text-blue-600">Profile</li>
+                <li onClick={() => { navigate("/my-appointments"); setShowMenu(false); }} className="py-2 hover:text-blue-600">My Appointments</li>
+                <li onClick={() => { logout(); setShowMenu(false); }} className="py-2 hover:text-red-600">Logout</li>
               </>
-            ) : (
-              <li
-                className="py-2 hover:text-blue-600 cursor-pointer"
-                onClick={() => {
-                  navigate("/login");
-                  setShowMenu(false);
-                }}
-              >
-                Create Account
+            )}
+
+            {user && user.role === "admin" && (
+              <>
+                <li className="font-semibold py-2 border-t border-gray-300 mt-2">Admin Panel</li>
+                <li onClick={() => { navigate("/dashboard"); setShowMenu(false); }} className="py-2 hover:text-blue-600">Dashboard</li>
+                <li onClick={() => { navigate("/admin/appointments"); setShowMenu(false); }} className="py-2 hover:text-blue-600">Appointments</li>
+                <li onClick={() => { navigate("/admin/add-doctor"); setShowMenu(false); }} className="py-2 hover:text-blue-600">Add Doctor</li>
+                <li onClick={() => { navigate("/admin/doctors"); setShowMenu(false); }} className="py-2 hover:text-blue-600">Doctors List</li>
+                <li onClick={() => { navigate("/admin/patients"); setShowMenu(false); }} className="py-2 hover:text-blue-600">Patients</li>
+                <li onClick={() => { logout(); setShowMenu(false); }} className="py-2 hover:text-red-600">Logout</li>
+              </>
+            )}
+
+            {!user && (
+              <li onClick={() => { navigate("/login"); setShowMenu(false); }} className="py-2 hover:text-blue-600">
+                Login / Sign Up
               </li>
             )}
           </ul>
