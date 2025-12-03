@@ -1,24 +1,60 @@
-import { assets } from "../assets/assets"
+import { useEffect, useState } from "react";
+import add1 from "../assets/add1.png";
+import add2 from "../assets/add2.png";
 
 const Header = () => {
+  const images = [add1, add2];
+  const [index, setIndex] = useState(0);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setIndex(prev => (prev + 1) % images.length);
+    }, 5000); // 5 sec
+
+    return () => clearInterval(interval);
+  }, []);
+
   return (
-    <div className="flex flex-col md:flex-row flex-wrap bg-primary rounded-lg px-6 md:px-10 lg:px-20">
-        {/* Left side */}
-        <div className="md:w-1/2 flex flex-col items-start justify-center gap-4 py-10 m-auto md:py-[10vw] md:mb-[-30px]">
-            <p className="text-3xl md:text-4xl lg:text-5xl text-white font-semibold leading-tight md:leading-tight lg:leading-tight">Book Appointment <br /> With Trusted Doctors</p>
-            <div className="flex flex-col md:flex-row items-center gap-3 text-white text-sm font-light">
-                <img className="w-28" src={assets.group_profiles} alt="doctors group profile image" />
-                <p>Lorem ipsum dolor sit, amet consectetur adipisicing elit. <br className="hidden sm:block" /> Nobis iste ad ducimus, nam eos quisquam nesciunt adipisci accusamus labore ipsa?</p>
-            </div>
-            <a href="#specialty" className="flex items-center gap-2 bg-white px-8 py-3 rounded-full text-gray-600 text-sm m-auto md:m-0 hover:scale-105 transition-all duration-300"> Book Appointment
-                <img className="w-3" src={assets.arrow_icon} alt="arrow icon" />
-            </a>
+    <div className="relative w-full">
+      {/* HEADER IMAGE */}
+      <div
+        className="
+          w-full
+          h-[calc(50vh-300px)] /* reduced height by ~6 inches */
+          overflow-hidden
+          relative
+        "
+      >
+        <img
+          src={images[index]}
+          alt="header slideshow"
+          className="
+            w-full
+            h-full
+            object-cover /* fills div behind navbar */
+            transition-all
+            duration-700
+          "
+        />
+        {/* IMAGE INDEX INDICATORS */}
+        <div className="absolute bottom-6 flex justify-center w-full">
+          <div className="flex items-center gap-2 bg-white bg-opacity-80 px-8 py-3 rounded-full shadow-lg text-[#595959] text-sm">
+            {images.map((_, i) => (
+              <span
+                key={i}
+                className={`
+                  w-3 h-3 rounded-full cursor-pointer transition-colors
+                  ${i === index ? "bg-blue-600" : "bg-gray-400 hover:bg-gray-500"}
+                `}
+                onClick={() => setIndex(i)}
+                title={`Go to image ${i + 1}`}
+              />
+            ))}
+          </div>
         </div>
-        {/* Right side */}
-        <div className="md:w-1/2 relative">
-            <img className="w-full md:absolute bottom-0 h-auto rounded-lg" src={assets.header_img} alt="header image" />
-        </div>
+      </div>
     </div>
-  )
-}
-export default Header
+  );
+};
+
+export default Header;

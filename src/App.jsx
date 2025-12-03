@@ -23,92 +23,104 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import { AppContext } from "./context/AppContext";
 
 const App = () => {
-const { user } = useContext(AppContext);
+  const { user } = useContext(AppContext);
 
-return ( <div className="mx-4 sm:mx-[10%] pt-20"> {/* pt-20 for navbar spacing */} <Navbar />
+  return (
+    <div className="mx-4 sm:mx-[10%] pt-20 min-h-screen flex flex-col">
+      {/* Navbar Fixed Top Spacing */}
+      <Navbar />
 
-```
-  <Routes>
-    {/* Public Routes */}
-    <Route path="/" element={<Home />} />
-    <Route path="/doctors" element={<Doctors />} />
-    <Route path="/doctors/:specialty" element={<Doctors />} />
-    <Route path="/login" element={<Login />} />
-    <Route path="/about" element={<About />} />
-    <Route path="/contact" element={<Contact />} />
+      {/* All Pages */}
+      <div className="flex-grow">
+        <Routes>
+          {/* Public Routes */}
+          <Route path="/" element={<Home />} />
+          <Route path="/doctors" element={<Doctors />} />
+          <Route path="/doctors/:specialty" element={<Doctors />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/about" element={<About />} />
+          <Route path="/contact" element={<Contact />} />
 
-    {/* User Protected Routes */}
-    <Route
-      path="/my-profile"
-      element={
-        <ProtectedRoute user={user}>
-          <MyProfile />
-        </ProtectedRoute>
-      }
-    />
-    <Route
-      path="/my-appointments"
-      element={
-        <ProtectedRoute user={user}>
-          <MyAppointments />
-        </ProtectedRoute>
-      }
-    />
-    <Route
-      path="/appointment/:docId"
-      element={
-        <ProtectedRoute user={user}>
-          <Appointment />
-        </ProtectedRoute>
-      }
-    />
+          {/* User Protected Routes */}
+          <Route
+            path="/my-profile"
+            element={
+              <ProtectedRoute user={user}>
+                <MyProfile />
+              </ProtectedRoute>
+            }
+          />
 
-    {/* Admin Protected Routes */}
-    <Route
-      path="/dashboard"
-      element={
-        <ProtectedRoute user={user} role="admin">
-          <Dashboard />
-        </ProtectedRoute>
-      }
-    />
-    <Route
-      path="/admin/appointments"
-      element={
-        <ProtectedRoute user={user} role="admin">
-          <AllAppointments />
-        </ProtectedRoute>
-      }
-    />
-    <Route
-      path="/admin/add-doctor"
-      element={
-        <ProtectedRoute user={user} role="admin">
-          <AddDoctor />
-        </ProtectedRoute>
-      }
-    />
-    <Route
-      path="/admin/doctors"
-      element={
-        <ProtectedRoute user={user} role="admin">
-          <DoctorsList />
-        </ProtectedRoute>
-      }
-    />
-    <Route
-      path="/admin/patients"
-      element={
-        <ProtectedRoute user={user} role="admin">
-          <Patients />
-        </ProtectedRoute>
-      }
-    />
-  </Routes>
+          <Route
+            path="/my-appointments"
+            element={
+              <ProtectedRoute user={user}>
+                <MyAppointments />
+              </ProtectedRoute>
+            }
+          />
 
-  <Footer />
-</div>
-);
+          <Route
+            path="/appointment/:docId"
+            element={
+              <ProtectedRoute user={user}>
+                <Appointment />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* Admin Protected */}
+          <Route
+            path="/dashboard"
+            element={
+              <ProtectedRoute user={user} role="admin">
+                <Dashboard />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/admin/appointments"
+            element={
+              <ProtectedRoute user={user} role="admin">
+                <AllAppointments />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/admin/add-doctor"
+            element={
+              <ProtectedRoute user={user} role="admin">
+                <AddDoctor />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/admin/doctors"
+            element={
+              <ProtectedRoute user={user} role="admin">
+                <DoctorsList />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/admin/patients"
+            element={
+              <ProtectedRoute user={user} role="admin">
+                <Patients />
+              </ProtectedRoute>
+            }
+          />
+        </Routes>
+      </div>
+
+      {/* Global Footer (Only 1 Time Show) */}
+      <Footer />
+    </div>
+  );
 };
 
 export default App;
